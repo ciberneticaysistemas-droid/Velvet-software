@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Velvet Software — Crafting software that moves the world forward</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a0f2e;
+    --navy-2:#070a22;
+    --navy-3:#040616;
+    --blue:#1a6fd4;
+    --cyan:#00d4ff;
+    --magenta:#cc00ff;
+    --white:#ffffff;
+    --black:#000000;
+    --grid: rgba(0,212,255,0.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--navy-3);
+    color:var(--white);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+
+  /* ========= GLOBAL BACKGROUND ========= */
+  .page-bg{
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(26,111,212,.35), transparent 60%),
+      radial-gradient(ellipse 70% 60% at 80% 100%, rgba(204,0,255,.10), transparent 60%),
+      linear-gradient(180deg, #050823 0%, #02030f 100%);
+  }
+  .page-bg::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 56px 56px, 56px 56px;
+    mask-image: radial-gradient(ellipse 100% 100% at 50% 50%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 100% at 50% 50%, #000 30%, transparent 80%);
+  }
+  .page-bg::after{
+    content:"";position:absolute;inset:0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(0,212,255,.025) 0 1px, transparent 1px 24px);
+    opacity:.6;
+  }
+
+  /* Scanlines overlay */
+  .scanlines{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay;
+  }
+
+  /* ========= NAV ========= */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 40px;
+    background:linear-gradient(180deg, rgba(4,6,22,.85), rgba(4,6,22,.4));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom:1px solid rgba(0,212,255,.15);
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand-emblem{
+    width:42px;height:42px;flex-shrink:0;
+    filter: drop-shadow(0 0 8px rgba(0,212,255,.5));
+  }
+  .brand-text{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:22px;letter-spacing:.18em;
+    color:#fff;
+    line-height:1;
+  }
+  .brand-text small{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.3em;
+    color:var(--cyan);
+    margin-top:4px;
+    font-weight:400;
+  }
+
+  .nav-links{display:flex;gap:6px;list-style:none}
+  .nav-links a{
+    position:relative;
+    display:inline-block;
+    padding:10px 18px;
+    color:rgba(255,255,255,.75);
+    text-decoration:none;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:15px;letter-spacing:.22em;
+    transition:color .2s ease;
+  }
+  .nav-links a::before{
+    content:"";position:absolute;
+    left:14px;right:14px;bottom:6px;height:2px;
+    background:var(--cyan);
+    transform:scaleX(0);transform-origin:left;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 0 10px var(--cyan);
+  }
+  .nav-links a:hover{color:#fff}
+  .nav-links a:hover::before{transform:scaleX(1)}
+  .nav-links a.active{color:var(--cyan)}
+  .nav-links a.active::before{transform:scaleX(1)}
+
+  .status-pill{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.22em;
+    color:var(--cyan);
+    padding:8px 14px 8px 12px;
+    background:rgba(0,212,255,.08);
+    border:1px solid rgba(0,212,255,.35);
+    clip-path:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  .status-pill .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:.4;transform:scale(.85)}
+  }
+
+  /* ========= HERO ========= */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;align-items:center;
+    padding:120px 40px 80px;
+    overflow:hidden;
+  }
+  .hero-particles{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+  }
+  .hero-particles span{
+    position:absolute;display:block;
+    width:3px;height:3px;border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 10px var(--cyan);
+    opacity:.6;
+    animation: drift linear infinite;
+  }
+  @keyframes drift{
+    0%{transform:translateY(100vh) translateX(0);opacity:0}
+    10%{opacity:.7}
+    90%{opacity:.7}
+    100%{transform:translateY(-10vh) translateX(40px);opacity:0}
+  }
+
+  /* hero diagonal slash decoration */
+  .hero-slash{
+    position:absolute;left:0;right:0;
+    height:1px;background:linear-gradient(90deg, transparent, rgba(0,212,255,.6), transparent);
+    box-shadow:0 0 12px rgba(0,212,255,.4);
+  }
+  .hero-slash.top{top:96px}
+  .hero-slash.bot{bottom:60px}
+
+  .hero-inner{
+    position:relative;z-index:2;
+    max-width:1280px;margin:0 auto;width:100%;
+    display:grid;grid-template-columns: 1fr auto;gap:60px;align-items:center;
+  }
+
+  .hero-meta{
+    display:inline-flex;align-items:center;gap:14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:.3em;
+    color:var(--cyan);
+    margin-bottom:28px;
+  }
+  .hero-meta .tick{
+    width:14px;height:14px;
+    background:var(--cyan);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+  }
+
+  .hero-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(72px, 14vw, 200px);
+    line-height:.88;
+    letter-spacing:.01em;
+    color:#fff;
+    text-shadow:
+      0 0 30px rgba(0,212,255,.35),
+      4px 4px 0 rgba(26,111,212,.7),
+      8px 8px 0 rgba(0,212,255,.18);
+  }
+  .hero-title .l1{display:block;font-style:italic}
+  .hero-title .l2{
+    display:block;font-style:italic;
+    background:linear-gradient(90deg, #fff 0%, #00d4ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:none;
+    position:relative;
+  }
+  .hero-title .l2::after{
+    content:"";position:absolute;
+    left:-12px;right:-12px;top:0;bottom:0;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,.0), transparent);
+  }
+
+  /* glitch effect */
+  .glitch{position:relative}
+  .glitch::before, .glitch::after{
+    content: attr(data-text);
+    position:absolute;left:0;top:0;
+    width:100%;height:100%;
+    overflow:hidden;
+  }
+  .glitch::before{
+    color:var(--magenta);
+    transform:translate(-2px, 0);
+    clip-path:inset(0 0 65% 0);
+    animation: glitch-1 2.4s steps(1) infinite;
+    mix-blend-mode:screen;opacity:.7;
+  }
+  .glitch::after{
+    color:var(--cyan);
+    transform:translate(2px, 0);
+    clip-path:inset(60% 0 0 0);
+    animation: glitch-2 2.7s steps(1) infinite;
+    mix-blend-mode:screen;opacity:.7;
+  }
+  @keyframes glitch-1{
+    0%,90%,100%{clip-path:inset(0 0 100% 0);transform:translate(0,0)}
+    91%{clip-path:inset(20% 0 60% 0);transform:translate(-3px,1px)}
+    93%{clip-path:inset(50% 0 30% 0);transform:translate(2px,-1px)}
+    95%{clip-path:inset(10% 0 80% 0);transform:translate(-2px,0)}
+  }
+  @keyframes glitch-2{
+    0%,92%,100%{clip-path:inset(100% 0 0 0);transform:translate(0,0)}
+    93%{clip-path:inset(70% 0 10% 0);transform:translate(2px,-1px)}
+    95%{clip-path:inset(40% 0 40% 0);transform:translate(-2px,1px)}
+    97%{clip-path:inset(20% 0 70% 0);transform:translate(3px,0)}
+  }
+
+  .hero-sub{
+    margin-top:34px;
+    max-width:560px;
+    color:rgba(255,255,255,.78);
+    font-size:18px;line-height:1.55;
+    font-weight:300;
+  }
+  .hero-tag{
+    margin-top:18px;
+    color:var(--cyan);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:.25em;
+    text-transform:uppercase;
+  }
+
+  .hero-ctas{
+    display:flex;gap:16px;flex-wrap:wrap;
+    margin-top:40px;
+  }
+  .btn{
+    --c: var(--cyan);
+    position:relative;
+    display:inline-flex;align-items:center;gap:12px;
+    padding:18px 32px;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:16px;letter-spacing:.28em;
+    color:#03121f;background:var(--c);
+    text-decoration:none;
+    border:none;cursor:pointer;
+    clip-path:polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: transform .25s ease, filter .25s ease, box-shadow .25s ease;
+  }
+  .btn:hover{transform:translate(-2px,-2px);filter:brightness(1.1);box-shadow:6px 6px 0 rgba(0,212,255,.25)}
+  .btn .arrow{font-family:'JetBrains Mono',monospace;font-size:14px}
+  .btn-outline{
+    background:transparent;color:#fff;
+    border:1px solid rgba(255,255,255,.45);
+    padding:17px 31px;
+  }
+  .btn-outline:hover{
+    border-color:var(--cyan);color:var(--cyan);
+    box-shadow:6px 6px 0 rgba(0,212,255,.18);
+  }
+
+  /* hero side: emblem + vertical text */
+  .hero-side{
+    position:relative;
+    display:flex;flex-direction:column;align-items:center;gap:28px;
+  }
+  .hero-emblem-wrap{
+    position:relative;
+    width:280px;height:280px;
+    display:grid;place-items:center;
+  }
+  .hero-emblem-wrap::before, .hero-emblem-wrap::after{
+    content:"";position:absolute;border:1px solid rgba(0,212,255,.3);
+    inset:0;border-radius:50%;
+  }
+  .hero-emblem-wrap::after{
+    inset:-22px;border-style:dashed;
+    animation: spin 30s linear infinite;
+    border-color:rgba(0,212,255,.18);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero-emblem-wrap svg{width:240px;height:240px;filter:drop-shadow(0 0 24px rgba(26,111,212,.6))}
+
+  .vertical-text{
+    position:absolute;
+    right:-100px;top:50%;
+    transform:rotate(90deg) translateX(-50%);
+    transform-origin:right center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.45em;
+    color:rgba(0,212,255,.7);
+    white-space:nowrap;
+    display:flex;align-items:center;gap:14px;
+  }
+  .vertical-text::before{
+    content:"";display:inline-block;width:60px;height:1px;background:var(--cyan);
+  }
+
+  .hero-coords{
+    position:absolute;
+    left:40px;bottom:80px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.2em;
+    color:rgba(255,255,255,.4);
+    line-height:1.8;
+  }
+  .hero-coords span{color:var(--cyan)}
+
+  /* ========= SECTION CHROME ========= */
+  section.block{
+    position:relative;
+    padding:130px 40px;
+    max-width:1280px;margin:0 auto;
+  }
+  .section-head{
+    display:flex;align-items:center;gap:20px;
+    margin-bottom:60px;
+  }
+  .section-pill{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.3em;
+    color:var(--cyan);
+    padding:8px 16px;
+    background:rgba(0,212,255,.08);
+    border:1px solid rgba(0,212,255,.35);
+    clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+    padding-right:22px;
+  }
+  .section-pill .sq{
+    width:8px;height:8px;background:var(--cyan);
+    box-shadow:0 0 6px var(--cyan);
+  }
+  .section-rule{flex:1;height:1px;background:linear-gradient(90deg, rgba(0,212,255,.4), transparent)}
+  .section-idx{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;color:rgba(255,255,255,.4);
+    letter-spacing:.2em;
+  }
+  .section-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(48px, 7vw, 96px);
+    line-height:.95;letter-spacing:.01em;
+    font-style:italic;
+    color:#fff;
+    margin-bottom:14px;
+  }
+  .section-title .accent{color:var(--cyan)}
+  .section-sub{
+    color:rgba(255,255,255,.6);
+    max-width:620px;
+    font-size:16px;font-weight:300;
+  }
+
+  /* ========= PROJECTS ========= */
+  .projects-grid{
+    display:grid;grid-template-columns: repeat(2, 1fr);gap:32px;
+    margin-top:48px;
+  }
+  .pcard{
+    --glow: rgba(0,212,255,.5);
+    position:relative;
+    background:linear-gradient(160deg, rgba(13,18,52,.85), rgba(4,6,22,.95));
+    padding:36px;
+    clip-path:polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    overflow:hidden;
+    min-height:480px;
+    display:flex;flex-direction:column;
+  }
+  .pcard::before{
+    content:"";position:absolute;inset:0;
+    border:1px solid rgba(0,212,255,.25);
+    clip-path:polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+    pointer-events:none;
+    transition: border-color .3s ease, box-shadow .3s ease;
+  }
+  .pcard::after{
+    content:"";position:absolute;
+    top:-2px;right:-2px;
+    width:42px;height:42px;
+    background:linear-gradient(135deg, transparent 50%, var(--cyan) 50%);
+    opacity:.5;
+    transition:opacity .3s ease;
+  }
+  .pcard:hover{transform:translateY(-6px) scale(1.01)}
+  .pcard:hover::before{
+    border-color:var(--glow);
+    box-shadow:0 0 0 1px var(--glow), 0 20px 60px rgba(0,212,255,.2);
+  }
+  .pcard:hover::after{opacity:1}
+
+  .pcard-magenta{--glow: rgba(204,0,255,.55)}
+  .pcard-magenta::after{background:linear-gradient(135deg, transparent 50%, var(--magenta) 50%)}
+
+  .pcard-tag{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.3em;
+    color:var(--cyan);
+    padding:6px 12px;
+    background:rgba(0,212,255,.1);
+    border:1px solid rgba(0,212,255,.3);
+    align-self:flex-start;
+  }
+  .pcard-magenta .pcard-tag{
+    color:var(--magenta);
+    background:rgba(204,0,255,.1);
+    border-color:rgba(204,0,255,.3);
+  }
+  .pcard-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:72px;line-height:1;letter-spacing:.02em;
+    color:#fff;font-style:italic;
+    margin-top:18px;
+    text-shadow: 3px 3px 0 rgba(26,111,212,.4);
+  }
+  .pcard-magenta .pcard-title{text-shadow:3px 3px 0 rgba(204,0,255,.35)}
+  .pcard-desc{
+    margin-top:16px;
+    color:rgba(255,255,255,.68);
+    font-size:14.5px;line-height:1.6;
+    font-weight:300;
+  }
+  .pcard-features{
+    list-style:none;
+    margin-top:24px;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;
+    flex:1;
+  }
+  .pcard-features li{
+    display:flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:.05em;
+    color:rgba(255,255,255,.85);
+  }
+  .pcard-features li::before{
+    content:">";color:var(--cyan);font-weight:700;
+  }
+  .pcard-magenta .pcard-features li::before{color:var(--magenta)}
+
+  .pcard-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:28px;padding-top:20px;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .pcard-status{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.25em;
+    color:#3df57b;
+  }
+  .pcard-status .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:#3df57b;
+    box-shadow:0 0 8px #3df57b;
+  }
+  .pcard-arrow{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:14px;letter-spacing:.25em;
+    color:rgba(255,255,255,.5);
+    text-decoration:none;
+    transition:color .25s ease, gap .25s ease;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .pcard:hover .pcard-arrow{color:var(--cyan);gap:14px}
+
+  /* ========= ABOUT ========= */
+  .about{
+    display:grid;grid-template-columns: 1.1fr 1fr;gap:80px;align-items:start;
+    margin-top:20px;
+  }
+  .about-left .who{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(64px, 9vw, 130px);
+    line-height:.92;letter-spacing:.01em;
+    font-style:italic;
+    color:#fff;
+    text-shadow: 4px 4px 0 rgba(26,111,212,.5);
+  }
+  .about-left .who span{color:var(--cyan)}
+  .about-left .frame-lines{
+    margin-top:24px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .about-left .frame-lines div{
+    height:1px;background:linear-gradient(90deg, var(--cyan), transparent);
+    width: var(--w, 60%);
+  }
+
+  .about-right p{
+    color:rgba(255,255,255,.78);
+    font-size:17px;line-height:1.7;font-weight:300;
+  }
+  .about-right p + p{margin-top:18px}
+
+  .stats{
+    grid-column: 1 / -1;
+    display:grid;grid-template-columns: repeat(3, 1fr);gap:20px;
+    margin-top:60px;
+  }
+  .stat{
+    position:relative;
+    padding:32px 28px;
+    background:linear-gradient(160deg, rgba(13,18,52,.7), rgba(4,6,22,.9));
+    border:1px solid rgba(0,212,255,.2);
+    clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    overflow:hidden;
+  }
+  .stat::before{
+    content:"";position:absolute;
+    left:0;top:0;bottom:0;width:4px;
+    background:var(--cyan);
+    box-shadow:0 0 12px var(--cyan);
+  }
+  .stat:nth-child(2)::before{background:var(--magenta);box-shadow:0 0 12px var(--magenta)}
+  .stat:nth-child(3)::before{background:#fff;box-shadow:0 0 12px rgba(255,255,255,.6)}
+  .stat-num{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:84px;line-height:1;letter-spacing:.02em;
+    font-style:italic;
+    color:#fff;
+    text-shadow:3px 3px 0 rgba(26,111,212,.4);
+  }
+  .stat-label{
+    margin-top:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.3em;
+    color:var(--cyan);
+  }
+  .stat:nth-child(2) .stat-label{color:var(--magenta)}
+  .stat:nth-child(3) .stat-label{color:rgba(255,255,255,.7)}
+  .stat-tick{
+    position:absolute;right:18px;top:18px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.2em;
+    color:rgba(255,255,255,.3);
+  }
+
+  /* ========= CONTACT ========= */
+  .contact-wrap{
+    display:grid;grid-template-columns: 1fr 1fr;gap:60px;align-items:start;
+    margin-top:20px;
+  }
+  .contact-side{
+    padding:32px;
+    background:linear-gradient(160deg, rgba(13,18,52,.5), rgba(4,6,22,.8));
+    border:1px solid rgba(0,212,255,.18);
+    clip-path:polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+  .contact-side h3{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:36px;letter-spacing:.04em;font-style:italic;
+    color:#fff;margin-bottom:18px;
+  }
+  .contact-side p{color:rgba(255,255,255,.7);font-size:15px;font-weight:300;line-height:1.65}
+  .contact-side .email{
+    margin-top:24px;
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;color:var(--cyan);
+    padding:14px 18px;
+    background:rgba(0,212,255,.08);
+    border:1px solid rgba(0,212,255,.3);
+    text-decoration:none;
+    transition: background .25s ease;
+  }
+  .contact-side .email:hover{background:rgba(0,212,255,.16)}
+  .contact-meta{
+    margin-top:28px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.45);
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .contact-meta span{color:var(--cyan)}
+
+  .form{display:flex;flex-direction:column;gap:18px}
+  .field{
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .field label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.3em;color:var(--cyan);
+  }
+  .field input, .field textarea{
+    background:rgba(4,6,22,.6);
+    border:1px solid rgba(255,255,255,.12);
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    padding:14px 16px;
+    outline:none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+    clip-path:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  .field textarea{min-height:130px;resize:vertical;font-family:'Inter',sans-serif}
+  .field input:focus, .field textarea:focus{
+    border-color:var(--cyan);
+    box-shadow: 0 0 0 1px var(--cyan), 0 0 18px rgba(0,212,255,.25);
+  }
+  .form .btn{align-self:flex-start;margin-top:8px}
+
+  .form-status{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.2em;
+    color:#3df57b;
+    margin-top:8px;
+    opacity:0;transition:opacity .3s ease;
+  }
+  .form-status.show{opacity:1}
+
+  /* ========= FOOTER ========= */
+  footer{
+    position:relative;
+    padding:60px 40px 40px;
+    border-top:1px solid rgba(0,212,255,.15);
+    margin-top:60px;
+    text-align:center;
+  }
+  .footer-grid{
+    max-width:1280px;margin:0 auto;
+    display:grid;grid-template-columns: 1fr auto 1fr;align-items:center;gap:24px;
+  }
+  .foot-left, .foot-right{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.45);
+  }
+  .foot-left{text-align:left}
+  .foot-right{text-align:right;display:inline-flex;justify-content:flex-end;gap:14px;align-items:center}
+  .foot-right a{
+    width:34px;height:34px;display:grid;place-items:center;
+    border:1px solid rgba(0,212,255,.25);
+    color:rgba(255,255,255,.7);
+    transition: all .25s ease;
+    clip-path:polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  }
+  .foot-right a:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,212,255,.3)}
+  .foot-center{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:18px;letter-spacing:.3em;color:#fff;
+  }
+  .foot-center small{display:block;margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.25em;color:var(--cyan);font-weight:400}
+
+  /* ========= SCROLL REVEAL ========= */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ========= RESPONSIVE ========= */
+  @media (max-width: 980px){
+    .nav{padding:14px 20px;flex-wrap:wrap;gap:12px}
+    .nav-links{order:3;width:100%;justify-content:center;flex-wrap:wrap}
+    .nav-links a{padding:8px 12px;font-size:13px}
+    .hero{padding:160px 20px 80px}
+    .hero-inner{grid-template-columns:1fr;gap:30px}
+    .hero-side{display:none}
+    .hero-coords{display:none}
+    section.block{padding:80px 20px}
+    .projects-grid{grid-template-columns:1fr}
+    .about{grid-template-columns:1fr;gap:30px}
+    .stats{grid-template-columns:1fr}
+    .contact-wrap{grid-template-columns:1fr;gap:30px}
+    .footer-grid{grid-template-columns:1fr;text-align:center}
+    .foot-left, .foot-right{text-align:center;justify-content:center}
+    .pcard-features{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-bg" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+
+<!-- ============== NAV ============== -->
+<nav class="nav">
+  <a href="#home" class="brand" aria-label="Velvet Software home">
+    <svg class="brand-emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" stroke="#00d4ff" stroke-width="1.2" opacity=".5"/>
+      <circle cx="32" cy="32" r="24" stroke="#1a6fd4" stroke-width="1"/>
+      <!-- laurel left -->
+      <path d="M14 38 C 16 30, 18 24, 22 20 M16 36 C 20 36, 22 33, 22 30 M18 32 C 21 32, 23 30, 23 27 M20 28 C 22 28, 24 26, 24 24" stroke="#00d4ff" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- laurel right -->
+      <path d="M50 38 C 48 30, 46 24, 42 20 M48 36 C 44 36, 42 33, 42 30 M46 32 C 43 32, 41 30, 41 27 M44 28 C 42 28, 40 26, 40 24" stroke="#00d4ff" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- V -->
+      <path d="M22 22 L32 44 L42 22" stroke="#fff" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M22 22 L32 44 L42 22" stroke="#00d4ff" stroke-width="0.8" stroke-linecap="square" opacity=".7" transform="translate(1,1)"/>
+    </svg>
+    <div class="brand-text">VELVET SOFTWARE<small>// EST. 2024</small></div>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+  <div class="status-pill"><span class="dot"></span>SYSTEMS ONLINE</div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<section class="hero" id="home">
+  <div class="hero-particles" aria-hidden="true"></div>
+  <div class="hero-slash top"></div>
+
+  <div class="hero-inner">
+    <div>
+      <div class="hero-meta"><span class="tick"></span>NODE 01 // BOOT SEQUENCE COMPLETE</div>
+
+      <h1 class="hero-title">
+        <span class="l1 glitch" data-text="WE BUILD">WE BUILD</span>
+        <span class="l2 glitch" data-text="THE FUTURE">THE FUTURE</span>
+      </h1>
+
+      <p class="hero-sub">Software solutions engineered for precision and scale. We turn complex problems into clean, deployable systems — the kind that quietly run the world.</p>
+      <p class="hero-tag">// Crafting software that moves the world forward</p>
+
+      <div class="hero-ctas">
+        <a class="btn" href="#projects"><span>VIEW PROJECTS</span><span class="arrow">→</span></a>
+        <a class="btn btn-outline" href="#contact"><span>CONTACT US</span><span class="arrow">↗</span></a>
+      </div>
+    </div>
+
+    <div class="hero-side">
+      <div class="hero-emblem-wrap">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#1a6fd4" stop-opacity=".5"/>
+              <stop offset="100%" stop-color="#0a0f2e" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="120" r="110" fill="url(#grad)"/>
+          <circle cx="120" cy="120" r="100" stroke="#1a6fd4" stroke-width="2" fill="none"/>
+          <circle cx="120" cy="120" r="92" stroke="#00d4ff" stroke-width="0.8" fill="none" opacity=".5"/>
+          <!-- laurel left -->
+          <g stroke="#1a6fd4" stroke-width="2" stroke-linecap="round" fill="none">
+            <path d="M40 150 C 50 110, 65 80, 90 60"/>
+            <path d="M48 144 Q 60 140, 66 128"/>
+            <path d="M52 130 Q 64 128, 70 116"/>
+            <path d="M58 116 Q 70 116, 76 104"/>
+            <path d="M65 102 Q 77 102, 82 92"/>
+            <path d="M73 88 Q 84 88, 88 80"/>
+            <path d="M82 74 Q 92 74, 96 68"/>
+          </g>
+          <!-- laurel right (mirrored) -->
+          <g stroke="#1a6fd4" stroke-width="2" stroke-linecap="round" fill="none">
+            <path d="M200 150 C 190 110, 175 80, 150 60"/>
+            <path d="M192 144 Q 180 140, 174 128"/>
+            <path d="M188 130 Q 176 128, 170 116"/>
+            <path d="M182 116 Q 170 116, 164 104"/>
+            <path d="M175 102 Q 163 102, 158 92"/>
+            <path d="M167 88 Q 156 88, 152 80"/>
+            <path d="M158 74 Q 148 74, 144 68"/>
+          </g>
+          <!-- V -->
+          <path d="M75 70 L120 170 L165 70" stroke="#ffffff" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter" fill="none"/>
+          <path d="M75 70 L120 170 L165 70" stroke="#00d4ff" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" fill="none" opacity=".7" transform="translate(2,2)"/>
+          <!-- ribbon dots -->
+          <circle cx="120" cy="200" r="3" fill="#00d4ff"/>
+          <circle cx="105" cy="198" r="2" fill="#1a6fd4"/>
+          <circle cx="135" cy="198" r="2" fill="#1a6fd4"/>
+        </svg>
+      </div>
+      <div class="vertical-text">VELVET SOFTWARE // EST. 2024</div>
+    </div>
+  </div>
+
+  <div class="hero-coords">
+    LAT <span>44.7128°N</span><br/>
+    LON <span>74.0060°W</span><br/>
+    SIG <span>STRONG</span>
+  </div>
+
+  <div class="hero-slash bot"></div>
+</section>
+
+<!-- ============== PROJECTS ============== -->
+<section class="block" id="projects">
+  <div class="section-head reveal">
+    <div class="section-pill"><span class="sq"></span>ACTIVE PROJECTS</div>
+    <div class="section-rule"></div>
+    <div class="section-idx">02 / 04</div>
+  </div>
+  <h2 class="section-title reveal">Deployed.<br/><span class="accent">Operational.</span></h2>
+  <p class="section-sub reveal">Two production systems live in the wild. Every line of code shipped, monitored, and held to spec.</p>
+
+  <div class="projects-grid">
+    <article class="pcard reveal">
+      <div class="pcard-tag">[ HR SYSTEM ]</div>
+      <h3 class="pcard-title">Zentryx</h3>
+      <p class="pcard-desc">Employee management platform — streamline your workforce with intelligent tools for HR, attendance, roles, and performance tracking.</p>
+      <ul class="pcard-features">
+        <li>Employee Records</li>
+        <li>Role Management</li>
+        <li>Attendance Tracking</li>
+        <li>Performance Metrics</li>
+      </ul>
+      <div class="pcard-foot">
+        <span class="pcard-status"><span class="dot"></span>DEPLOYED</span>
+        <a class="pcard-arrow" href="#contact">VIEW CASE →</a>
+      </div>
+    </article>
+
+    <article class="pcard pcard-magenta reveal">
+      <div class="pcard-tag">[ PARKING SYSTEM ]</div>
+      <h3 class="pcard-title">ParkingCore</h3>
+      <p class="pcard-desc">Smart parking management software — automate entry, exit, billing, and space monitoring for modern parking facilities.</p>
+      <ul class="pcard-features">
+        <li>Space Monitoring</li>
+        <li>Automated Billing</li>
+        <li>Entry/Exit Control</li>
+        <li>Real-time Dashboard</li>
+      </ul>
+      <div class="pcard-foot">
+        <span class="pcard-status"><span class="dot"></span>DEPLOYED</span>
+        <a class="pcard-arrow" href="#contact">VIEW CASE →</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============== ABOUT ============== -->
+<section class="block" id="about">
+  <div class="section-head reveal">
+    <div class="section-pill"><span class="sq"></span>SYSTEM PROFILE</div>
+    <div class="section-rule"></div>
+    <div class="section-idx">03 / 04</div>
+  </div>
+
+  <div class="about">
+    <div class="about-left reveal">
+      <div class="who">WHO<br/><span>WE ARE.</span></div>
+      <div class="frame-lines">
+        <div style="--w:80%"></div>
+        <div style="--w:55%"></div>
+        <div style="--w:30%"></div>
+      </div>
+    </div>
+    <div class="about-right reveal">
+      <p>Velvet Software is a software development studio focused on building powerful, scalable, and elegant solutions. We turn complex problems into clean, deployable systems.</p>
+      <p>Our work ships with the calm of something that has been thought about — interfaces that respect their users, infrastructure that respects its operators, and code that respects whoever inherits it next.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat reveal">
+        <div class="stat-tick">// 01</div>
+        <div class="stat-num">02</div>
+        <div class="stat-label">PROJECTS</div>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-tick">// 02</div>
+        <div class="stat-num">100%</div>
+        <div class="stat-label">DELIVERY</div>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-tick">// 03</div>
+        <div class="stat-num">∞</div>
+        <div class="stat-label">AMBITION</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== CONTACT ============== -->
+<section class="block" id="contact">
+  <div class="section-head reveal">
+    <div class="section-pill"><span class="sq"></span>INITIALIZE CONTACT</div>
+    <div class="section-rule"></div>
+    <div class="section-idx">04 / 04</div>
+  </div>
+  <h2 class="section-title reveal">Send a <span class="accent">signal.</span></h2>
+  <p class="section-sub reveal">Got a system to build? Tell us what it needs to do and we'll respond within one business day.</p>
+
+  <div class="contact-wrap">
+    <form class="form reveal" id="contactForm" novalidate>
+      <div class="field">
+        <label for="f-name">// NAME</label>
+        <input id="f-name" name="name" type="text" placeholder="Your full name" required>
+      </div>
+      <div class="field">
+        <label for="f-email">// EMAIL</label>
+        <input id="f-email" name="email" type="email" placeholder="you@domain.com" required>
+      </div>
+      <div class="field">
+        <label for="f-msg">// MESSAGE</label>
+        <textarea id="f-msg" name="message" placeholder="Describe your project..." required></textarea>
+      </div>
+      <button class="btn" type="submit"><span>SEND MESSAGE</span><span class="arrow">↳</span></button>
+      <div class="form-status" id="formStatus">● TRANSMISSION RECEIVED — STANDBY FOR REPLY</div>
+    </form>
+
+    <aside class="contact-side reveal">
+      <h3>Direct Channel</h3>
+      <p>Skip the form. Send a brief and we'll route it to the right person inside the studio.</p>
+      <a class="email" href="mailto:contact@velvetsoftware.dev">→ contact@velvetsoftware.dev</a>
+      <div class="contact-meta">
+        <div>STATUS: <span>ACCEPTING NEW WORK</span></div>
+        <div>TZ: <span>UTC −05:00</span></div>
+        <div>RESPONSE: <span>&lt; 24H</span></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="footer-grid">
+    <div class="foot-left">// ALL SYSTEMS OPERATIONAL</div>
+    <div class="foot-center">
+      VELVET SOFTWARE © 2024
+      <small>BUILT WITH PRECISION</small>
+    </div>
+    <div class="foot-right">
+      <a href="#" aria-label="GitHub" title="GitHub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.92.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.05.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+      </a>
+      <a href="#" aria-label="LinkedIn" title="LinkedIn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8h4.56v14H.22V8zm7.42 0h4.36v1.92h.06c.61-1.15 2.1-2.36 4.32-2.36 4.62 0 5.48 3.04 5.48 7v7.44h-4.56v-6.6c0-1.57-.03-3.6-2.2-3.6-2.2 0-2.54 1.72-2.54 3.49V22H7.64V8z"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ===== Particles =====
+  const partLayer = document.querySelector('.hero-particles');
+  if(partLayer){
+    const N = 28;
+    for(let i=0;i<N;i++){
+      const s = document.createElement('span');
+      const x = Math.random()*100;
+      const dur = 9 + Math.random()*14;
+      const delay = -Math.random()*dur;
+      const size = 2 + Math.random()*3;
+      s.style.left = x + '%';
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.animationDuration = dur + 's';
+      s.style.animationDelay = delay + 's';
+      if(Math.random() < .25){
+        s.style.background = '#cc00ff';
+        s.style.boxShadow = '0 0 10px #cc00ff';
+      }
+      partLayer.appendChild(s);
+    }
+  }
+
+  // ===== Reveal on scroll =====
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold: .12, rootMargin: '0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // ===== Active nav link =====
+  const navLinks = [...document.querySelectorAll('.nav-links a')];
+  const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  function setActive(){
+    const y = window.scrollY + 140;
+    let current = sections[0];
+    sections.forEach(s => { if(s.offsetTop <= y) current = s; });
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+  }
+  window.addEventListener('scroll', setActive, {passive:true});
+  setActive();
+
+  // ===== Contact form =====
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('formStatus');
+  if(form){
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const msg = form.message.value.trim();
+      if(!name || !email || !msg || !/.+@.+\..+/.test(email)){
+        status.textContent = '● TRANSMISSION FAILED — CHECK INPUT FIELDS';
+        status.style.color = '#ff5577';
+        status.classList.add('show');
+        return;
+      }
+      status.textContent = '● TRANSMISSION RECEIVED — STANDBY FOR REPLY';
+      status.style.color = '#3df57b';
+      status.classList.add('show');
+      form.reset();
+      setTimeout(()=>status.classList.remove('show'), 5000);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
